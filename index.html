@@ -6,8 +6,8 @@
   <title>skiesfr</title>
   <meta name="description" content="skiesfr's website">
   <style>
-    /* #767676 keeps both white (4.5:1) and black (4.6:1) text readable */
-    body { margin: 0; padding: 14px 16px; background: #767676; color: #fff;
+    /* much darker than this and the black text disappears */
+    body { margin: 0; padding: 14px 16px; min-height: 100vh; box-sizing: border-box; background: #5a5a5a; color: #fff;
            font: 18px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
     main { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 32px; }
     h1 { margin: 0 0 8px; font-size: 32px; }
@@ -18,21 +18,23 @@
     ul { margin: 0; padding: 0; list-style: none; }
     ul.about li::before { content: "- "; }
     nav { display: flex; flex-wrap: wrap; column-gap: 18px; }
-    a { text-decoration: none; }
+    a { text-decoration: none; font-weight: 700; color: #000;
+        text-shadow: 0 0 6px rgba(0,0,0,.8), 0 0 12px rgba(0,0,0,.6); }
+    a:hover { text-shadow: 0 0 6px #000, 0 0 16px #000; }
     nav a::before { content: "[ "; }
     nav a::after { content: " ]"; }
     a:focus-visible { outline: 2px solid #000; }
     aside { width: 512px; max-width: 100%; }
     .hero { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: fill; }
-    #counter { display: flex; justify-content: center; align-items: flex-end; margin-top: 12px; min-height: 24px; }
-    #counter img { height: 100px; width: auto; }
+    #counter { display: flex; justify-content: center; align-items: flex-end; margin-top: 12px; }
+    #counter img { width: calc(100% / 7); max-width: 45px; height: auto; image-rendering: pixelated; }
   </style>
 </head>
 <body>
   <main>
     <section>
       <h1><span>#</span> skiesfr</h1>
-      <p class="tag">sounds about right</p>
+      <p class="tag">didi camel</p>
       <nav>
         <span class="label">socials ~</span>
         <a href="https://discord.com/users/1032011689769586779">Discord</a>
@@ -44,10 +46,10 @@
       <h2><span>##</span> about</h2>
       <ul class="about">
         <!-- write your own lines here -->
-        <li>your age</li>
-        <li>where you're from</li>
-        <li>what you do</li>
-        <li>languages you use</li>
+        <li>17 years old</li>
+        <li>Portugal</li>
+        <li>Love automation</li>
+        <li>python, claudes plan</li>
       </ul>
 
       <h2><span>##</span> projects</h2>
@@ -57,39 +59,24 @@
 
     <aside>
       <img class="hero" src="assets/picture.png" alt="skiesfr's picture">
-      <div id="counter" role="status" aria-label="visit counter"></div>
+      <div id="counter" role="img" aria-label="visit counter"></div>
     </aside>
   </main>
-
   <script>
-    const COUNTER_URL = "https://abacus.jasoncameron.dev/hit/skiesfr.github.io/home";
-    const DIGIT_PATH = d => `assets/counter/${d}.png`;
-
-    const loads = src => new Promise(done => {
-      const img = new Image();
-      img.onload = () => done(true);
-      img.onerror = () => done(false);
-      img.src = src;
-    });
-
-    async function showCount() {
+    (async () => {
       const box = document.getElementById("counter");
       try {
-        const res = await fetch(COUNTER_URL);
+        const res = await fetch("https://abacus.jasoncameron.dev/hit/skiesfr.github.io/home");
         if (!res.ok) throw new Error(res.status);
         const { value } = await res.json();
         if (!Number.isSafeInteger(value) || value < 0) throw new Error("bad value");
-
-        const digits = [...String(value).padStart(6, "0")];
-        const haveArt = (await Promise.all([...new Set(digits)].map(d => loads(DIGIT_PATH(d))))).every(Boolean);
         box.setAttribute("aria-label", `${value} visits`);
-        if (!haveArt) { box.textContent = `visits ~ ${digits.join("")}`; return; }
-        box.replaceChildren(...digits.map(d => Object.assign(new Image(), { src: DIGIT_PATH(d), alt: "" })));
+        box.replaceChildren(...[...String(value).padStart(7, "0")].map(d =>
+          Object.assign(new Image(), { src: `assets/counter/${d}.gif`, alt: "" })));
       } catch {
         box.textContent = "visits ~ unavailable";
       }
-    }
-    showCount();
+    })();
   </script>
 </body>
 </html>
