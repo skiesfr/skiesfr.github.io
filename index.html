@@ -6,10 +6,10 @@
   <title>skiesfr</title>
   <meta name="description" content="skiesfr's website">
   <style>
-    
+    /* much darker than this and the black text disappears */
     body { margin: 0; padding: 14px 16px; min-height: 100vh; box-sizing: border-box; background: #5a5a5a; color: #fff;
            font: 18px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
-    main { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 32px; }
+    main { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; gap: 32px 40px; }
     h1 { margin: 0 0 8px; font-size: 32px; }
     h2 { margin: 24px 0 8px; font-size: 22px; letter-spacing: 2px; }
     h1 span, h2 span, a, .label { color: #000; }
@@ -26,11 +26,38 @@
     a:focus-visible { outline: 2px solid #000; }
     aside { width: 512px; max-width: 100%; }
     .hero { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: fill; }
-    #counter { display: flex; justify-content: center; align-items: flex-end; margin-top: 12px; }
-    #counter img { width: calc(100% / 7); max-width: 45px; height: auto; image-rendering: pixelated; }
+    #girls { display: flex; justify-content: center; align-items: flex-end; margin-top: 28px; }
+    #girls img { width: calc(100% / 7); max-width: 45px; height: auto; image-rendering: pixelated; }
+    #deck { position: absolute; top: 0; right: 0; }
+    #corner { position: absolute; top: 0; right: 0; width: 101px; height: 101px; overflow: hidden; }
+    #disc { position: absolute; top: -49px; right: -49px; width: 150px; height: 150px; border: 0; border-radius: 50%; cursor: pointer; padding: 0;
+      background: radial-gradient(circle, #5a5a5a 0 5px, #fff 6px 24px, transparent 25px),
+                  repeating-radial-gradient(circle, transparent 0 6px, rgba(255,255,255,.08) 7px 8px),
+                  conic-gradient(from 20deg, #000, #3a3a3a 12%, #000 25%, #000 50%, #3a3a3a 62%, #000 75%);
+      animation: spin 3s linear infinite paused; }
+    #disc.playing { animation-play-state: running; }
+    #disc:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #disc { animation: none; } }
+    #hint { position: absolute; top: 112px; right: 4px; display: flex; align-items: flex-end; font-size: 12px; line-height: 1.15; color: #000; pointer-events: none; }
+    #hint span { width: 32px; text-align: right; }
+    #hint svg { width: 60px; height: 60px; fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    #card { position: absolute; top: 200px; right: 10px; width: max-content; max-width: 220px; padding: 8px 12px; background: #000; font-size: 14px; }
+    @media (max-width: 1270px) { body { padding-top: 185px; } }
   </style>
 </head>
 <body>
+  <div id="deck">
+    <div id="corner"><button id="disc" type="button" aria-label="play or pause music"></button></div>
+    <div id="hint">
+      <span>click me</span>
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M8 52C38 58 58 36 46 6M42.3 17.4L46 6L56.6 11.7"/>
+      </svg>
+    </div>
+    <div id="card" role="status" hidden></div>
+    <audio id="tune" loop preload="none"></audio>
+  </div>
   <main>
     <section>
       <h1><span>#</span> skiesfr</h1>
@@ -45,8 +72,8 @@
 
       <h2><span>##</span> about</h2>
       <ul class="about">
-        
-        <li>17 year old</li>
+        <!-- write your own lines here -->
+        <li>19 year old</li>
         <li>Portugal</li>
         <li>i love automation</li>
         <li>python, claudes plan</li>
@@ -59,7 +86,7 @@
 
     <aside>
       <img class="hero" src="assets/picture.png" alt="skiesfr's picture">
-      <div id="counter" role="img" aria-label="visit counter"></div>
+      <div id="girls" role="img" aria-label="visits"></div>
     </aside>
   </main>
   <script>
@@ -76,7 +103,7 @@
       "data:image/gif;base64,R0lGODlhLQBkAMQXAOKhg8RZLykjR6sHB+iaec8PD3RwmQ8MGr0XF9JrapyXvRE1dz45Vy4mTX92swxKpe2QaCgnK/7q3Dg0TUlEZAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACH/C1hNUCBEYXRhWE1QPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNy4xLWMwMDAgNzkuZWRhMmIzZmFjLCAyMDIxLzExLzE3LTE3OjIzOjE5ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdFJlZj0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlUmVmIyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjMuMSAoTWFjaW50b3NoKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo2NTVBRUY4NjkyRUIxMUVDQkYzN0IwOTJEMEYwQTVEMiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDo2NTVBRUY4NzkyRUIxMUVDQkYzN0IwOTJEMEYwQTVEMiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjY1NUFFRjg0OTJFQjExRUNCRjM3QjA5MkQwRjBBNUQyIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjY1NUFFRjg1OTJFQjExRUNCRjM3QjA5MkQwRjBBNUQyIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+Af/+/fz7+vn49/b19PPy8fDv7u3s6+rp6Ofm5eTj4uHg397d3Nva2djX1tXU09LR0M/OzczLysnIx8bFxMPCwcC/vr28u7q5uLe2tbSzsrGwr66trKuqqainpqWko6KhoJ+enZybmpmYl5aVlJOSkZCPjo2Mi4qJiIeGhYSDgoGAf359fHt6eXh3dnV0c3JxcG9ubWxramloZ2ZlZGNiYWBfXl1cW1pZWFdWVVRTUlFQT05NTEtKSUhHRkVEQ0JBQD8+PTw7Ojk4NzY1NDMyMTAvLi0sKyopKCcmJSQjIiEgHx4dHBsaGRgXFhUUExIREA8ODQwLCgkIBwYFBAMCAQAAIfkEAQAAFwAsAAAAAC0AZAAABf/gJY5kaZ5oqq5s675wLM90bd94ng/2wMsDxA+IEMaCxlmw4IMNCkllgTlM+Z7Q6hExFWpHvuIU2hOPm+DlOFoLc9cidZd9u/qolLddl6r4mXx9fhUUhYMVgSWEhYwUE48Tfol+jYyPlZI5lJWXlY6ZNoucno4TpYg1lAqkpKaGoYUKBqyeAqagMZsTBqsUs7QTtpE0i6a8Csi/spaFwrgulK6FBtTKv82OzjKEnZXXrNowft3ehdKOFMLh0KW0hQGWwaXrLNGevebw+aa2wsMt3M5RWGYpgL4AAOQFu4SqHqRGvK5NCJAggUEAGE0t1NhQ0MNeERkhxGgRgISE6SD/3XJ4idc0fBMTPpJAM8FGlRQ6nqjw8Bs1czYnOEhAU4JBnIZ0muBJbto+Bw4smKQZoNugekxJ/Zoo1IKFogAcfHqmooIwdxNsRi16UqzSemeBAaCwtmjUAG9XmBXoaQIAm2wlRM25TYC7lBingp2bt4/hw44UB2ac6zEraQkgSKhYNMErcZZbuYoQwSDeQZ9fmHVHgADpCBbxjljUGEUFBqwlY5R9gbY43KwD0wSAyrfq0OYYtRZOs3hqgMjRFVrO3Dnh432VE9A8vKj12orkNTrXmsBUAASaiyAEPjzycwFaJ0avvvd1aOJZxSfwAD19Cc61RwJP0TVi0AP8UQfg/3oCDshAgSIFsECC6dVHVlkTPOjOAhw+8MACAdAEQXG5ZGiZQAJICOKEFY5IjInMNJLiiuXVNwNPjnwjo4SmUdfgTholV8mMpsVn4zYarcIXkQb5mEqSMTZDQJEYHVmiU0JKOeVIU/G2DQMCnSNAayF2Z9QBPzrIl4ytcXdeAGi+6M6YFZ40HJxpDpghLWOWKUEBXllwwKB5zsYAcLVMWdQYBRzQAKE3MrBaLQbRdACgUzgK6Y29LWkQBIMm8FdFjj5a6GwPpSSApo9KJoGmp6KqkgC0sioqWAE0oOuNg6j0CK2H+DEqAKddJU6g/kAiQKCB/mUQsxbkWQGzKlkQDMG02DIrLbS/erVsttluyy245HolLrPflhtuLuAG64e6F/bRrrvwpjkttIfge2+4xKmGbb7a7vvvgtD8G2yg77Z7UoMCB5xwwwMTXM+8B5dbwXACQuzuxvwOB5DBCHP8r2LtaQxxtIPwex54Joeb8siK9Suvvi4nrK9ujbVssM3a9oazbRTT267PbA2Q18koi7xub0UNYOV66kaN8GwSOE3TF71JLXVHF1/9FtJa9zygsUuFDS+7ZpMr7cZst012CiEAADs=",
       "data:image/gif;base64,R0lGODlhLQBkAMQSAPCQcqirtPbBo+Pq73tqq8NuUSc1i6eU4DAzVAxKpfnu3ygmODdvwyMlOxE1dz0/Zv7+/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACH/C1hNUCBEYXRhWE1QPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNy4xLWMwMDAgNzkuZWRhMmIzZmFjLCAyMDIxLzExLzE3LTE3OjIzOjE5ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdFJlZj0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlUmVmIyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjMuMSAoTWFjaW50b3NoKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo2NTVBRUY4QTkyRUIxMUVDQkYzN0IwOTJEMEYwQTVEMiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDo2NTVBRUY4QjkyRUIxMUVDQkYzN0IwOTJEMEYwQTVEMiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjY1NUFFRjg4OTJFQjExRUNCRjM3QjA5MkQwRjBBNUQyIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjY1NUFFRjg5OTJFQjExRUNCRjM3QjA5MkQwRjBBNUQyIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+Af/+/fz7+vn49/b19PPy8fDv7u3s6+rp6Ofm5eTj4uHg397d3Nva2djX1tXU09LR0M/OzczLysnIx8bFxMPCwcC/vr28u7q5uLe2tbSzsrGwr66trKuqqainpqWko6KhoJ+enZybmpmYl5aVlJOSkZCPjo2Mi4qJiIeGhYSDgoGAf359fHt6eXh3dnV0c3JxcG9ubWxramloZ2ZlZGNiYWBfXl1cW1pZWFdWVVRTUlFQT05NTEtKSUhHRkVEQ0JBQD8+PTw7Ojk4NzY1NDMyMTAvLi0sKyopKCcmJSQjIiEgHx4dHBsaGRgXFhUUExIREA8ODQwLCgkIBwYFBAMCAQAAIfkEAQAAEgAsAAAAAC0AZAAABf+gJI5kaZ5oqq5s675wLM90bd94ru987//AoHBILBqPyKRyyRxFnpFk5EGFRotTqtYqjDS0YATCSi6buagIAkwVr9nwuLbRuJ684bd8z6bXU15fYnxwg3B+dmkNeoSFen6LiXdfYJSND2JfkH8rWWALlo2bdGOdAXALjHwBCJulpgOVDwCqcAGnrZCvKhEBsQOxDQACa8C/vg/AWrl0D5JpyMrCxMkDpw+UepnNz2lsoAAKtZoFmG6k3d6fwgrileRuzJwtaphU4O2MuQAFmfLpd9a8WbCgQAF3WkAhKEBqFEAT9SgRFEARIQIADdoxHLWLHrZ75ahYBKCFFseHEDP/PSgI4QEBAu4WkiSAyRXKlB9ZuoQpUEDLl/IiyVDzhSWBAzDFUYRwlEDQji7UTEGwgCnSdg0EKLDq1OaMKGoWCHiZtJ2CsUC90gh7VqtZsxSJ0QE17ytVAQDCvW2H12QDujd5idG7d28uUAsCAxrzxG1btwIKIE6wIIHiNHae5DXLz4EDUAkSBLDcI4JngwUMeAbNYABpHqYdGJgdwAFl260TOLhML0FrYAEYMPAs3LVn3p0cMPA1QLhn5QwgiN69w/TyW851C4ewnAFyXrYdYPdNnDuD6d/ThBd/frhy7rpHp7+zHrru9+7R5zB93/Z939w9V9t8JfD33HrRnfec/2je4RCbe55pB9+BCRIoQgTDCecbeeb1x6GFEkQwAG7mKddcfr4NFwCIInqoW4kHCshiczEmCGGM1NXwxIkH8oibgs8RGAFBJ/7HI0FIJpneE0ieOFxoNH6WpJIxMJmkk1CGNkxcUyb2BD0RaDWlk7kl4FhbU0IAwU1hvpWkjeeZWZgASaq5ZieFvWmec4UpAACSdt7Jy5xItiYcn2/1RVCgggKyF0WFwumAY32FxmijacCFF2UQvHdpoJZ+ilKYcQGQgJ3vnREBBKZ+iilEfeUFwKqMquqqnV+mEWtetKppRa1Q3JrrHbvOGuivzq0ZrKtepBOmrLweG2yyvzogatddJDwLba/KPgFfVb8GIOqwBUJrKre/SuttbZc+ge2FXXLrq6qritZus3ckOeC9topnrbTv8heav/IyG6xt7OKKb4H9EXyruqvaNiLAz2B44L4Pp9tpAhMrHPCNGAt7cIQc/6vsxxfvxq/GFHZ8csUgqwwsGdLV2JrHkmB4o2gFuzpwhMKJOy+2GDbswAA9fxpaaIcyUJWvIUIEZIQrPgxq04c+/aoTC8TopdWBYq0irml0uWLSSjdNmdBbXxgAkreARW8ZU54NRRrGIL3kLXFHdbeOf6MQAgA7"
       ];
-      const box = document.getElementById("counter");
+      const box = document.getElementById("girls");
       try {
         const res = await fetch("https://abacus.jasoncameron.dev/hit/skiesfr.github.io/home");
         if (!res.ok) throw new Error(res.status);
@@ -88,6 +115,36 @@
       } catch {
         box.textContent = "visits ~ unavailable";
       }
+    })();
+  </script>
+  <script>
+    (() => {
+      // your song goes here
+      const SONG = { file: "assets/song.mp3", title: "song name", artist: "artist", cover: "assets/cover.jpg" };
+      const disc = document.getElementById("disc");
+      const card = document.getElementById("card");
+      const tune = document.getElementById("tune");
+      const art = new Image();
+      art.onload = () => {
+        disc.style.background = `radial-gradient(circle, #5a5a5a 0 5px, transparent 6px), url("${SONG.cover}") center / cover`;
+      };
+      art.src = SONG.cover;
+      tune.src = SONG.file;
+      tune.volume = 0.3;
+      const spin = on => disc.classList.toggle("playing", on);
+      tune.addEventListener("playing", () => spin(true));
+      tune.addEventListener("pause", () => spin(false));
+      disc.addEventListener("click", async () => {
+        document.getElementById("hint").hidden = true;
+        if (!tune.paused) { tune.pause(); card.hidden = true; return; }
+        card.hidden = false;
+        try {
+          await tune.play();
+          card.textContent = `${SONG.title} - ${SONG.artist}`;
+        } catch {
+          card.textContent = "no song loaded yet";
+        }
+      });
     })();
   </script>
 </body>
