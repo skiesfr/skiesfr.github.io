@@ -24,9 +24,9 @@
     nav a::before { content: "[ "; }
     nav a::after { content: " ]"; }
     a:focus-visible { outline: 2px solid #000; }
-    aside { width: 420px; max-width: 100%; }
-    @media (min-width: 1000px) { aside { margin-top: 148px; } }
-    .hero { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: fill; }
+    .aboutrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; max-width: 620px; margin-top: 24px; }
+    .aboutrow h2 { margin-top: 0; }
+    .hero { display: block; width: 240px; max-width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: fill; }
     #girls { display: flex; justify-content: flex-start; align-items: flex-end; margin-top: 24px; }
     #girls img { width: calc(100% / 7); max-width: 45px; height: auto; image-rendering: pixelated; }
     #deck { position: absolute; top: 0; right: 0; }
@@ -43,8 +43,8 @@
     #hint { position: absolute; top: 112px; right: 4px; display: flex; align-items: flex-end; font-size: 12px; line-height: 1.15; color: #000; pointer-events: none; }
     #hint span { width: 32px; text-align: right; }
     #hint svg { width: 60px; height: 60px; fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-    #card { position: absolute; top: 200px; right: 10px; width: max-content; max-width: 150px; padding: 8px 12px; background: #000; font-size: 14px; }
-    @media (max-width: 1180px) { body { padding-top: 185px; } }
+    #card { position: absolute; top: 8px; right: 108px; width: max-content; max-width: 160px; text-align: right; font-size: 12px; line-height: 1.3; color: #000; }
+    @media (max-width: 760px) { body { padding-top: 185px; } }
   </style>
 </head>
 <body>
@@ -71,6 +71,8 @@
         <a href="https://steamcommunity.com/id/skiesfr">Steam</a>
       </nav>
 
+      <div class="aboutrow">
+        <div>
       <h2><span>##</span> about</h2>
       <ul class="about">
         <!-- write your own lines here -->
@@ -79,16 +81,15 @@
         <li>i love automation</li>
         <li>python, claudes plan</li>
       </ul>
+        </div>
+        <img class="hero" src="assets/picture.png" alt="skiesfr's picture">
+      </div>
 
       <h2><span>##</span> projects</h2>
       <p><a href="https://github.com/skiesfr/universal-username-checker">universal-username-checker</a></p>
       <p>checks username availability across apps</p>
       <div id="girls" role="img" aria-label="visits"></div>
     </section>
-
-    <aside>
-      <img class="hero" src="assets/picture.png" alt="skiesfr's picture">
-    </aside>
   </main>
   <script>
     (async () => {
