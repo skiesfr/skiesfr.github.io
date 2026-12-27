@@ -24,9 +24,10 @@
     nav a::before { content: "[ "; }
     nav a::after { content: " ]"; }
     a:focus-visible { outline: 2px solid #000; }
-    aside { width: 512px; max-width: 100%; }
+    aside { width: 420px; max-width: 100%; }
+    @media (min-width: 1000px) { aside { margin-top: 148px; } }
     .hero { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: fill; }
-    #girls { display: flex; justify-content: center; align-items: flex-end; margin-top: 28px; }
+    #girls { display: flex; justify-content: flex-start; align-items: flex-end; margin-top: 24px; }
     #girls img { width: calc(100% / 7); max-width: 45px; height: auto; image-rendering: pixelated; }
     #deck { position: absolute; top: 0; right: 0; }
     #corner { position: absolute; top: 0; right: 0; width: 101px; height: 101px; overflow: hidden; }
@@ -42,8 +43,8 @@
     #hint { position: absolute; top: 112px; right: 4px; display: flex; align-items: flex-end; font-size: 12px; line-height: 1.15; color: #000; pointer-events: none; }
     #hint span { width: 32px; text-align: right; }
     #hint svg { width: 60px; height: 60px; fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-    #card { position: absolute; top: 200px; right: 10px; width: max-content; max-width: 220px; padding: 8px 12px; background: #000; font-size: 14px; }
-    @media (max-width: 1270px) { body { padding-top: 185px; } }
+    #card { position: absolute; top: 200px; right: 10px; width: max-content; max-width: 150px; padding: 8px 12px; background: #000; font-size: 14px; }
+    @media (max-width: 1180px) { body { padding-top: 185px; } }
   </style>
 </head>
 <body>
@@ -82,11 +83,11 @@
       <h2><span>##</span> projects</h2>
       <p><a href="https://github.com/skiesfr/universal-username-checker">universal-username-checker</a></p>
       <p>checks username availability across apps</p>
+      <div id="girls" role="img" aria-label="visits"></div>
     </section>
 
     <aside>
       <img class="hero" src="assets/picture.png" alt="skiesfr's picture">
-      <div id="girls" role="img" aria-label="visits"></div>
     </aside>
   </main>
   <script>
@@ -126,7 +127,7 @@
       const tune = document.getElementById("tune");
       const art = new Image();
       art.onload = () => {
-        disc.style.background = `radial-gradient(circle, #5a5a5a 0 5px, transparent 6px), url("${SONG.cover}") center / cover`;
+        disc.style.background = `radial-gradient(circle, #5a5a5a 0 5px, #fff 6px 24px, transparent 25px), url("${SONG.cover}") center / cover`;
       };
       art.src = SONG.cover;
       tune.src = SONG.file;
