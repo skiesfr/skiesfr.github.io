@@ -5,29 +5,91 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>skiesfr</title>
   <meta name="description" content="skiesfr's website">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    body { margin: 0; padding: 24px 16px; font-family: "Inter", sans-serif; text-align: center; }
-    h1 { margin: 0 0 8px; font-size: 64px; }
-    h2 { margin: 0 0 20px; font-size: 22px; }
-    .hero { width: 512px; max-width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: fill; }
-    .links { display: flex; justify-content: center; gap: 20px; margin-top: 12px; }
-    .links a { color: inherit; font-weight: 700; text-decoration: none; transition: transform 0.2s; }
-    .links img { display: block; height: 40px; width: auto; min-width: 40px; }
-    .links a:hover { transform: scale(1.05); }
-    .links img[alt="Discord"] { transform: scale(1.5); }
-    .links img[alt="Roblox"] { transform: scale(1.25); }
+    /* #767676 keeps both white (4.5:1) and black (4.6:1) text readable */
+    body { margin: 0; padding: 14px 16px; background: #767676; color: #fff;
+           font: 18px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+    main { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 32px; }
+    h1 { margin: 0 0 8px; font-size: 32px; }
+    h2 { margin: 24px 0 8px; font-size: 22px; letter-spacing: 2px; }
+    h1 span, h2 span, a, .label { color: #000; }
+    p { margin: 0; }
+    .tag { margin-bottom: 16px; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    ul.about li::before { content: "- "; }
+    nav { display: flex; flex-wrap: wrap; column-gap: 18px; }
+    a { text-decoration: none; }
+    nav a::before { content: "[ "; }
+    nav a::after { content: " ]"; }
+    a:focus-visible { outline: 2px solid #000; }
+    aside { width: 512px; max-width: 100%; }
+    .hero { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: fill; }
+    #counter { display: flex; justify-content: center; align-items: flex-end; margin-top: 12px; min-height: 24px; }
+    #counter img { height: 100px; width: auto; }
   </style>
 </head>
 <body>
-  <h1>skiesfr</h1>
-  <h2>sounds about right</h2>
-  <img class="hero" src="assets/picture.png" alt="skiesfr's picture">
-  <nav class="links">
-    <a href="https://discord.com/users/1032011689769586779"><img src="assets/discord.png" alt="Discord"></a>
-    <a href="https://www.roblox.com/users/2341006104/profile"><img src="assets/roblox.png" alt="Roblox"></a>
-    <a href="https://github.com/skiesfr"><img src="assets/github.png" alt="GitHub"></a>
-    <a href="https://steamcommunity.com/id/skiesfr"><img src="assets/steam.png" alt="Steam"></a>
-  </nav>
+  <main>
+    <section>
+      <h1><span>#</span> skiesfr</h1>
+      <p class="tag">sounds about right</p>
+      <nav>
+        <span class="label">socials ~</span>
+        <a href="https://discord.com/users/1032011689769586779">Discord</a>
+        <a href="https://github.com/skiesfr">GitHub</a>
+        <a href="https://www.roblox.com/users/2341006104/profile">Roblox</a>
+        <a href="https://steamcommunity.com/id/skiesfr">Steam</a>
+      </nav>
+
+      <h2><span>##</span> about</h2>
+      <ul class="about">
+        <!-- write your own lines here -->
+        <li>your age</li>
+        <li>where you're from</li>
+        <li>what you do</li>
+        <li>languages you use</li>
+      </ul>
+
+      <h2><span>##</span> projects</h2>
+      <p><a href="https://github.com/skiesfr/universal-username-checker">universal-username-checker</a></p>
+      <p>checks username availability across apps</p>
+    </section>
+
+    <aside>
+      <img class="hero" src="assets/picture.png" alt="skiesfr's picture">
+      <div id="counter" role="status" aria-label="visit counter"></div>
+    </aside>
+  </main>
+
+  <script>
+    const COUNTER_URL = "https://abacus.jasoncameron.dev/hit/skiesfr.github.io/home";
+    const DIGIT_PATH = d => `assets/counter/${d}.png`;
+
+    const loads = src => new Promise(done => {
+      const img = new Image();
+      img.onload = () => done(true);
+      img.onerror = () => done(false);
+      img.src = src;
+    });
+
+    async function showCount() {
+      const box = document.getElementById("counter");
+      try {
+        const res = await fetch(COUNTER_URL);
+        if (!res.ok) throw new Error(res.status);
+        const { value } = await res.json();
+        if (!Number.isSafeInteger(value) || value < 0) throw new Error("bad value");
+
+        const digits = [...String(value).padStart(6, "0")];
+        const haveArt = (await Promise.all([...new Set(digits)].map(d => loads(DIGIT_PATH(d))))).every(Boolean);
+        box.setAttribute("aria-label", `${value} visits`);
+        if (!haveArt) { box.textContent = `visits ~ ${digits.join("")}`; return; }
+        box.replaceChildren(...digits.map(d => Object.assign(new Image(), { src: DIGIT_PATH(d), alt: "" })));
+      } catch {
+        box.textContent = "visits ~ unavailable";
+      }
+    }
+    showCount();
+  </script>
 </body>
 </html>
