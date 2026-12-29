@@ -16,13 +16,9 @@ body{display:block;padding:0;
 #bar i{width:12px;height:12px;border-radius:50%;margin-right:8px;display:block}
 #bar i:nth-child(1){background:#ff5f57}#bar i:nth-child(2){background:#febc2e}#bar i:nth-child(3){background:#28c840}
 #bar b{position:absolute;left:0;right:0;text-align:center;font-weight:500;font-size:13px;color:#bdbdbd;pointer-events:none}
-#disc{position:absolute;right:12px;top:7px;width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;background:#000 url(assets/cover.jpg) center/cover;box-shadow:0 0 0 2px #555;animation:spin 3s linear infinite paused}
-#disc.on{animation-play-state:running;box-shadow:0 0 0 2px var(--accent)}
-#np{position:absolute;right:46px;top:11px;font-size:11px;color:var(--dim);pointer-events:none}
-@keyframes spin{to{transform:rotate(360deg)}}
 #term{flex:1;overflow-y:auto;padding:14px 16px 24px;cursor:text;scrollbar-width:thin;scrollbar-color:#333 #000}
 #out>div{white-space:pre-wrap;word-break:break-word}
-a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .dim{color:var(--dim)}.g{color:var(--accent)}.r{color:#ff7b72}.y{color:#e3b341}.c{color:#56d4dd}.m{color:#d2a8ff}
 .p{color:var(--fg)}.p .arrow{color:var(--accent)}
 .row{display:flex;align-items:center}
@@ -35,6 +31,7 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
  background:linear-gradient(#d0d0d0,#d0d0d0) left top/1px 7px no-repeat,linear-gradient(#d0d0d0,#d0d0d0) right top/1px 7px no-repeat,
  linear-gradient(#d0d0d0,#d0d0d0) left bottom/1px 7px no-repeat,linear-gradient(#d0d0d0,#d0d0d0) right bottom/1px 7px no-repeat}
 .box .k{display:inline-block;min-width:9ch;font-weight:700}
+#girls{display:flex;align-items:flex-end;margin:14px 0 0 4px;min-height:20px}#girls img{width:30px;height:auto;image-rendering:pixelated}
 .dots{display:flex;gap:10px;padding-left:4px}.dots i{width:9px;height:9px;border-radius:50%;display:block}
 .tbl{display:grid;grid-template-columns:max-content max-content;gap:2px 28px;margin:4px 0}
 .tbl span:nth-child(odd){color:var(--accent)}
@@ -44,7 +41,7 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 </head>
 <body>
 <div id="win">
- <div id="bar"><i></i><i></i><i></i><b>skiesfr@portfolio:~</b><button id="disc" aria-label="play or pause music" title="music"></button><span id="np"></span></div>
+ <div id="bar"><i></i><i></i><i></i><b>skiesfr@portfolio:~</b></div>
  <div id="term"><div id="out"></div>
   <div class="row p"><span id="ps"></span><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal input" autofocus></div>
  </div>
@@ -52,7 +49,7 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 <audio id="tune" loop preload="none" src="assets/song.mp3"></audio>
 <script>
 const ME = {
-  user:"skiesfr", age:17, loc:"Portugal",
+  user:"skiesfr", age:19, loc:"Portugal",
   stack:"python, claude's plan", likes:"automation",
   socials:{
     discord:["Discord","https://discord.com/users/1032011689769586779"],
@@ -73,11 +70,19 @@ const link=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t||u}</a>`;
 const row=(k,v)=>`<span class="k">${k}</span> : ${v}`;
 
 let visits=null;
-fetch("https://abacus.jasoncameron.dev/hit/skiesfr.github.io/home").then(r=>r.json()).then(j=>{if(Number.isSafeInteger(j.value))visits=j.value}).catch(()=>{});
+function renderVisits(){
+  document.querySelectorAll("#girls").forEach(b=>{
+    if(visits==null){b.textContent=visitsFailed?"visits ~ unavailable":"";return}
+    b.setAttribute("aria-label",visits+" visits");
+    b.replaceChildren(...[...String(visits).padStart(7,"0")].map(d=>Object.assign(new Image(),{src:"assets/digits/"+d+".gif",alt:""})));
+  });
+}
+let visitsFailed=false;
+fetch("https://abacus.jasoncameron.dev/hit/skiesfr.github.io/home").then(r=>r.json()).then(j=>{if(Number.isSafeInteger(j.value))visits=j.value;else visitsFailed=true;renderVisits()}).catch(()=>{visitsFailed=true;renderVisits()});
 
 function neofetch(){
   const s=ME.socials;
-  print(`<div class="fetch"><img class="cat" src="assets/cat.jpg" alt="my cat"><div class="info">
+  print(`<div class="fetch"><img class="cat" src="assets/cat.png" alt="my cat"><div class="info">
 <div class="box">${row("user",`<span class="g">${ME.user}</span>@portfolio`)}
 ${row("age",ME.age)}
 ${row("location",ME.loc)}
@@ -85,7 +90,9 @@ ${row("stack",ME.stack)}
 ${row("loves",ME.likes)}</div>
 <div class="box">${Object.values(s).map(([n,u])=>row(n.toLowerCase(),link(u,n==="GitHub"?"github.com/skiesfr":n==="Steam"?"steamcommunity.com/id/skiesfr":"open profile ↗"))).join("\n")}</div>
 <div class="dots"><i style="background:#fff"></i><i style="background:#c8c8c8"></i><i style="background:#2bc4c4"></i><i style="background:#c032c8"></i><i style="background:#3b6ce0"></i><i style="background:#cfc230"></i><i style="background:#2fcf3c"></i><i style="background:#d03a2e"></i></div>
+<div id="girls" class="dim" role="img" aria-label="visits"></div>
 </div></div>`);
+  renderVisits();
 }
 const CMDS={
  help(){print(`available commands:
@@ -97,10 +104,10 @@ const CMDS={
  whoami(){print(ME.user)},
  date(){print(new Date().toString())},
  echo(a){print(esc(a.join(" ")))},
- ls(){print('<span class="c">about.txt</span>  <span class="c">cat.jpg</span>  <span class="c">projects/</span>  <span class="c">song.mp3</span>')},
+ ls(){print('<span class="c">about.txt</span>  <span class="c">cat.png</span>  <span class="c">projects/</span>  <span class="c">song.mp3</span>')},
  cat(a){const f=a[0];
   if(f==="about.txt")return CMDS.about();
-  if(f==="cat.jpg")return print('<img class="cat" src="assets/cat.jpg" alt="my cat">');
+  if(f==="cat.png")return print('<img class="cat" src="assets/cat.png" alt="my cat">');
   if(f==="song.mp3")return print("nice try, it's binary. try <span class='y'>music</span>");
   print(f?`cat: ${esc(f)}: No such file or directory`:"usage: cat &lt;file&gt;")},
  open(a){const k=(a[0]||"").toLowerCase();
@@ -118,10 +125,6 @@ const CMDS={
 };
 function playTune(card){
   return tune.play().then(()=>{if(card)print(`<div class="card"><img src="${ME.song.cover}" alt=""><div>now playing\n<span class="g">${ME.song.title}</span>\n<span class="dim">${ME.song.artist}</span>\n<span class="dim">music pause · music vol 0-100</span></div></div>`)}).catch(()=>print("couldn't play audio."))}
-const disc=$("#disc"),np=$("#np");
-tune.addEventListener("playing",()=>{disc.classList.add("on");np.textContent="♪ "+ME.song.title+" - "+ME.song.artist});
-tune.addEventListener("pause",()=>{disc.classList.remove("on");np.textContent=""});
-disc.addEventListener("click",e=>{e.stopPropagation();tune.paused?playTune(false):tune.pause()});
 const names=Object.keys(CMDS);
 const hist=[];let hi=0;
 function run(line){
@@ -143,7 +146,7 @@ term.addEventListener("click",()=>{if(!getSelection().toString())inp.focus()});
 const d=new Date();
 print(`<span class="dim">Last login: ${d.toDateString().replace(/ (\d{4})$/,"")} ${d.toTimeString().slice(0,8)} on ttys000</span>`);
 neofetch();
-print(`type <span class="y">help</span> to see available commands.\n`);
+print(`type <span class="y">help</span> to see available commands.\n<span class="dim">type music, trust 👀</span>\n`);
 inp.focus();
 </script>
 </body>
